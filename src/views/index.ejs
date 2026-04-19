@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Dizen Analytics | Resumen</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <%- include('partials/nav', { activePage: 'home', headerSubtitle: headerSubtitle }) %>
+
+    <p class="page-intro">Vista consolidada de KPIs diarios (gold), comportamiento de reservas (silver) y señales de producto desde Aptabase.</p>
+
+    <div class="kpi-row">
+        <% if (kpis) { %>
+            <div class="kpi">
+                <div class="val"><%= kpis.total_active_users %></div>
+                <div class="lbl">Usuarios activos</div>
+            </div>
+            <div class="kpi">
+                <div class="val"><%= kpis.premium_users %></div>
+                <div class="lbl">Premium</div>
+            </div>
+            <div class="kpi">
+                <div class="val"><%= kpis.verified_users %></div>
+                <div class="lbl">Verificados</div>
+            </div>
+            <div class="kpi">
+                <div class="val"><%= kpis.total_bookings %></div>
+                <div class="lbl">Reservas (total)</div>
+            </div>
+            <div class="kpi">
+                <div class="val"><%= kpis.confirmed_bookings %></div>
+                <div class="lbl">Reservas confirmadas</div>
+            </div>
+            <div class="kpi">
+                <div class="val"><%= kpis.total_active_tours != null ? kpis.total_active_tours : '—' %></div>
+                <div class="lbl">Tours activos</div>
+            </div>
+            <% } else { %>
+                <div class="kpi">
+                    <div class="lbl">Sin datos KPI (fact-daily-snapshot)</div>
+                </div>
+                <% } %>
+            <div class="kpi">
+                <div class="val"><%= silverKpis.sessionCount %></div>
+                <div class="lbl">Sesiones (silver)</div>
+            </div>
+            <div class="kpi">
+                <div class="val"><%= silverKpis.aptabaseEventCount %></div>
+                <div class="lbl">Eventos app (silver)</div>
+            </div>
+    </div>
+
+    <div class="container">
+        <div class="card" style="flex: 2; min-width: min(100%, 560px);">
+            <h3>Tendencia diaria (gold.fact-daily-snapshot)</h3>
+            <canvas id="factChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Reservas por día (silver.bookings)</h3>
+            <canvas id="bookingsDayChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Estado de reservas (silver.bookings)</h3>
+            <canvas id="statusChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Usuarios por plan (gold.dim-customer)</h3>
+            <canvas id="planChart"></canvas>
+        </div>
+        <div class="card" style="flex: 2; min-width: min(100%, 520px);">
+            <h3>Eventos más frecuentes (silver.aptabase-events)</h3>
+            <canvas id="aptabaseEventsChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Eventos por país (Aptabase)</h3>
+            <canvas id="aptabaseCountriesChart"></canvas>
+        </div>
+        <div class="card" style="flex: 2; min-width: min(100%, 560px);">
+            <h3>Mapa de eventos Aptabase (últimas 48 h)</h3>
+            <p class="sub">Un punto por <strong>usuario</strong> (país del evento más reciente en la ventana). Instante del evento = <code>timestamp</code>, o si falta, <code>started_at</code> / <code>completed_at</code> (parseo flexible: ISO, epoch s/ms). Ventana: <strong>ahora − 48 h</strong> (UTC). Eventos en ventana: <strong><%= typeof aptabase48hTotal === 'number' ? aptabase48hTotal : '—' %></strong>. Usuarios en mapa: <strong><%= (eventMapData && eventMapData.length) ? eventMapData.length : 0 %></strong> (requieren <code>user_id</code> + <code>country_code</code> ISO2 mapeable).</p>
+            <% if (eventMapData && !eventMapData.length && aptabase48hTotal) { %>
+                <p class="muted">Hay eventos en 48 h pero ningún usuario cumple <code>user_id</code> + <code>country_code</code> para ubicar en el mapa, o el código de país no está en el catálogo de coordenadas.</p>
+            <% } %>
+            <div id="map-events-48h"></div>
+        </div>
+        <div class="card" style="flex: 2; min-width: min(100%, 560px);">
+            <h3>Top tours por vistas de página (gold.fact-tour-engagement)</h3>
+            <p class="sub">Último snapshot disponible en gold; nombres y ubicación vienen del hecho enriquecido.</p>
+            <canvas id="topToursChart"></canvas>
+        </div>
+        <div class="card card--scroll-table" style="flex: 2; min-width: min(100%, 640px);">
+            <h3>Usuarios con más sesiones (gold.dim-customer)</h3>
+            <div class="table-scroll table-scroll--metrics">
+            <table class="metrics">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Plan</th>
+                        <th>Sesiones</th>
+                        <th>Reservas</th>
+                        <th>Tours dist.</th>
+                        <th>Logins app</th>
+                        <th>Vistas tour</th>
+                        <th>Completados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% (topCustomers || []).forEach(function (r) { %>
+                        <% var label = (r.displayName && String(r.displayName).trim()) ? r.displayName : (r.email || r.user_id || ''); %>
+                        <% var initial = String(label || '?').charAt(0).toUpperCase(); %>
+                        <% var hasPhoto = r.photoUrl && String(r.photoUrl).trim(); %>
+                        <tr>
+                            <td class="td-avatar">
+                                <% if (hasPhoto) { %>
+                                    <img class="avatar-sm" src="<%= r.photoUrl %>" alt="" referrerpolicy="no-referrer" />
+                                <% } else { %>
+                                    <span class="avatar-placeholder"><%= initial %></span>
+                                <% } %>
+                            </td>
+                            <td><%= r.user_id %></td>
+                            <td><%= r.email || '—' %></td>
+                            <td><%= r.currentPlanName || '—' %></td>
+                            <td><%= r.total_sessions %></td>
+                            <td><%= r.total_bookings %></td>
+                            <td><%= r.distinct_tours_booked != null ? r.distinct_tours_booked : '—' %></td>
+                            <td><%= r.app_login_count != null ? r.app_login_count : '—' %></td>
+                            <td><%= r.app_tour_page_views != null ? r.app_tour_page_views : '—' %></td>
+                            <td><%= r.app_tours_completed != null ? r.app_tours_completed : '—' %></td>
+                        </tr>
+                        <% }); %>
+                </tbody>
+            </table>
+            </div>
+        </div>
+        <div class="card" style="flex: 2; min-width: min(100%, 560px);">
+            <h3>Galería de usuarios (silver.users)</h3>
+            <p class="sub">Perfiles públicos; no requiere geolocalización.</p>
+            <% if (!(userGallery && userGallery.length)) { %>
+                <p class="muted">No hay usuarios para mostrar.</p>
+            <% } %>
+            <div class="user-gallery">
+                <% (userGallery || []).forEach(function (u) { %>
+                    <% var gLabel = (u.name && String(u.name).trim()) ? u.name : (u.id || ''); %>
+                    <% var gInitial = String(gLabel || '?').charAt(0).toUpperCase(); %>
+                    <% var gPhoto = u.photoUrl && String(u.photoUrl).trim(); %>
+                    <div class="user-card">
+                        <% if (gPhoto) { %>
+                            <img src="<%= gPhoto %>" alt="" referrerpolicy="no-referrer" />
+                        <% } else { %>
+                            <div class="user-card-placeholder"><%= gInitial %></div>
+                        <% } %>
+                        <span class="user-card-name"><%= u.name || u.id || '—' %></span>
+                    </div>
+                    <% }); %>
+            </div>
+        </div>
+        <div class="card" style="flex: 2; min-width: min(100%, 560px);">
+            <h3>Mapa de sesiones (geo IP)</h3>
+            <p class="sub">silver.sessions + silver.users; posición aproximada por IP.</p>
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="application/json" id="dashboard-payload">
+<%- JSON.stringify({ factTrend, bookingsPerDay, bookingStatus, planDist, mapData, aptabaseEvents, aptabaseCountries, topToursEngagement, eventMapData }) %>
+    </script>
+    <script src="/js/chart-palette.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+
+</html>

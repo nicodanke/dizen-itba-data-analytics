@@ -1,0 +1,12 @@
+<header class="site-header">
+    <h1>DIZEN ANALYTICS</h1>
+    <% if (typeof headerSubtitle !== 'undefined' && headerSubtitle) { %>
+        <p><%- headerSubtitle %></p>
+    <% } %>
+</header>
+<nav class="site-nav" aria-label="Principal">
+    <a href="/" class="<%= activePage === 'home' ? 'is-active' : '' %>">Resumen</a>
+    <a href="/tours" class="<%= activePage === 'tours' ? 'is-active' : '' %>">Tours &amp; engagement</a>
+    <a href="/usage" class="<%= activePage === 'usage' ? 'is-active' : '' %>">Uso de la app</a>
+    <a href="/silver" class="<%= activePage === 'silver' ? 'is-active' : '' %>">Capa silver</a>
+</nav>

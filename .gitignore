@@ -1,0 +1,5 @@
+# Credenciales GCP (usar GOOGLE_APPLICATION_CREDENTIALS apuntando a una copia local)
+keyfile.json
+**/keyfile.json
+
+node_modules/

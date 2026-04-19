@@ -1,0 +1,430 @@
+:root {
+    --color-primary: #3ABDA7;
+    --color-primary-dark: #2a9688;
+    --color-primary-darker: #1f7a6e;
+    --color-primary-light: #5fcebf;
+    --color-primary-lighter: #8fdfd4;
+    --color-primary-muted: rgba(58, 189, 167, 0.12);
+    --color-primary-soft: rgba(58, 189, 167, 0.22);
+
+    /* Pastel palette for Chart.js — soft, distinguishable hues */
+    --chart-pastel-0: #b5e8dc;
+    --chart-pastel-1: #ffd8c9;
+    --chart-pastel-2: #dcc8f0;
+    --chart-pastel-3: #b8dff5;
+    --chart-pastel-4: #ffc8c4;
+    --chart-pastel-5: #fff0b8;
+    --chart-pastel-6: #cfd4ff;
+    --chart-pastel-7: #ffd4c4;
+    --chart-pastel-8: #d4ecb8;
+    --chart-pastel-9: #edd5f5;
+    --chart-pastel-10: #c4f0f5;
+    --chart-pastel-11: #ffe8c9;
+    --chart-pastel-12: #f8c8dc;
+    --chart-pastel-13: #c8ebe0;
+    --chart-pastel-14: #f5f0c4;
+    --chart-pastel-15: #d8d4f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background: #f6faf9;
+    color: #1a2e2b;
+}
+
+.site-header {
+    background: var(--color-primary);
+    color: #fff;
+    padding: 16px 20px 12px;
+    text-align: center;
+}
+
+.site-header h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    letter-spacing: 0.06em;
+}
+
+.site-header p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    opacity: 0.88;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px 16px;
+    background: var(--color-primary-dark);
+}
+
+.site-nav a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    opacity: 0.92;
+}
+
+.site-nav a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    opacity: 1;
+}
+
+.site-nav a.is-active {
+    background: rgba(255, 255, 255, 0.22);
+    font-weight: 600;
+    opacity: 1;
+}
+
+.page-intro {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 20px 0;
+    font-size: 14px;
+    color: #4a5c58;
+    line-height: 1.5;
+}
+
+.kpi-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px;
+    justify-content: center;
+}
+
+.kpi {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    padding: 16px 22px;
+    min-width: 140px;
+    text-align: center;
+}
+
+.kpi .val {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--color-primary-darker);
+}
+
+.kpi .lbl {
+    font-size: 12px;
+    color: #666;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 20px 20px;
+    gap: 20px;
+}
+
+.card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    flex: 1;
+    min-width: min(100%, 420px);
+    padding: 20px;
+}
+
+.card h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-primary-dark);
+}
+
+.card .sub {
+    margin: -8px 0 16px;
+    font-size: 13px;
+    color: #666;
+}
+
+#map,
+#map-events-48h {
+    height: 380px;
+    border-radius: 8px;
+}
+
+table.metrics {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+table.metrics th,
+table.metrics td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid #eee;
+}
+
+table.metrics th {
+    color: var(--color-primary-dark);
+    font-weight: 500;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+table.metrics tbody tr:hover {
+    background: var(--color-primary-muted);
+}
+
+.td-avatar {
+    width: 52px;
+    vertical-align: middle;
+}
+
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-primary-soft);
+    display: block;
+}
+
+.avatar-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-primary-muted);
+    color: var(--color-primary-darker);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.user-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 16px;
+}
+
+.user-card {
+    text-align: center;
+}
+
+.user-card img,
+.user-card-placeholder {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+    display: block;
+    object-fit: cover;
+    border: 3px solid var(--color-primary-soft);
+}
+
+.user-card-placeholder {
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-muted);
+    color: var(--color-primary-darker);
+    font-size: 28px;
+    font-weight: 600;
+    display: flex;
+}
+
+.user-card-name {
+    font-size: 12px;
+    color: #444;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.leaflet-popup-content .map-popup {
+    text-align: center;
+    min-width: 120px;
+    margin: 4px 8px 8px;
+}
+
+.leaflet-popup-content .map-popup .map-av {
+    margin: 0 auto 8px;
+}
+
+.map-popup-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #1a2e2b;
+}
+
+.leaflet-div-icon.map-marker-avatar {
+    background: transparent !important;
+    border: none !important;
+}
+
+.map-av {
+    border-radius: 50%;
+    overflow: hidden;
+    box-sizing: border-box;
+    border: 2px solid var(--color-primary);
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.map-av--sm {
+    width: 44px;
+    height: 44px;
+}
+
+.map-av--lg {
+    width: 72px;
+    height: 72px;
+    border-width: 3px;
+}
+
+.map-av__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    vertical-align: top;
+}
+
+.map-av__fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-muted);
+    color: var(--color-primary-darker);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.map-av--sm .map-av__fallback {
+    font-size: 16px;
+}
+
+.map-av--lg .map-av__fallback {
+    font-size: 26px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 16px;
+}
+
+.filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #555;
+    font-weight: 500;
+}
+
+.filters select,
+.filters input {
+    min-width: 160px;
+    padding: 8px 10px;
+    border: 1px solid #cfd9d6;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.btn {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    background: var(--color-primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: var(--color-primary-dark);
+}
+
+.btn-secondary {
+    background: #e8f3f1;
+    color: var(--color-primary-darker);
+}
+
+.btn-secondary:hover {
+    background: #d5ebe7;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    margin-top: 8px;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+}
+
+/** Tabla ancha en el resumen: barra de scroll horizontal dentro de la card */
+.table-scroll--metrics table.metrics {
+    width: max-content;
+    min-width: 100%;
+}
+
+.table-scroll--metrics table.metrics th,
+.table-scroll--metrics table.metrics td {
+    white-space: nowrap;
+}
+
+/** Permite que el scroll horizontal funcione dentro de flexbox */
+.card--scroll-table {
+    min-width: 0;
+}
+
+table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+table.data-table th,
+table.data-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+}
+
+table.data-table th {
+    color: var(--color-primary-dark);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+table.data-table tbody tr:hover {
+    background: var(--color-primary-muted);
+}
+
+.muted {
+    color: #777;
+    font-size: 13px;
+}
+
+.two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    width: 100%;
+}

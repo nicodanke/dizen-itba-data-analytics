@@ -1,0 +1,15 @@
+{
+    "name": "dizen-analytics",
+    "version": "1.0.0",
+    "description": "Dashboard de Analíticas para Dizen",
+    "main": "src/app.js",
+    "scripts": {
+        "start": "node src/app.js"
+    },
+    "dependencies": {
+        "@google-cloud/bigquery": "^7.9.0",
+        "express": "^4.19.0",
+        "geoip-lite": "^1.4.10",
+        "ejs": "^3.1.10"
+    }
+}

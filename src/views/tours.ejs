@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Dizen Analytics | Tours</title>
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <%- include('partials/nav', { activePage: 'tours', headerSubtitle: headerSubtitle }) %>
+
+    <p class="page-intro">Filtra <strong>gold.fact-tour-engagement</strong> y <strong>gold.fact-tour-bookings</strong> por país, ciudad, tipo o provincia usando dimensiones de <strong>gold.dim-tour</strong>. Las tablas usan el último <code>as_of_date</code> disponible en cada hecho.</p>
+
+    <div class="container" style="padding-top: 8px;">
+        <div class="card" style="flex: 1 1 100%;">
+            <h3>Filtros</h3>
+            <form class="filters" method="get" action="/tours">
+                <label>País
+                    <select name="country">
+                        <option value="">(todos)</option>
+                        <% (filters.countries || []).forEach(function (c) { %>
+                            <option value="<%= c %>" <%= query.country === c ? 'selected' : '' %>><%= c %></option>
+                        <% }); %>
+                    </select>
+                </label>
+                <label>Ciudad
+                    <select name="city">
+                        <option value="">(todas)</option>
+                        <% (filters.cities || []).forEach(function (c) { %>
+                            <option value="<%= c %>" <%= query.city === c ? 'selected' : '' %>><%= c %></option>
+                        <% }); %>
+                    </select>
+                </label>
+                <label>Tipo de tour
+                    <select name="type">
+                        <option value="">(todos)</option>
+                        <% (filters.types || []).forEach(function (c) { %>
+                            <option value="<%= c %>" <%= query.type === c ? 'selected' : '' %>><%= c %></option>
+                        <% }); %>
+                    </select>
+                </label>
+                <label>Provincia / estado
+                    <select name="state">
+                        <option value="">(todos)</option>
+                        <% (filters.states || []).forEach(function (c) { %>
+                            <option value="<%= c %>" <%= query.state === c ? 'selected' : '' %>><%= c %></option>
+                        <% }); %>
+                    </select>
+                </label>
+                <button type="submit" class="btn">Aplicar</button>
+                <a href="/tours" class="btn btn-secondary" style="text-decoration:none;display:inline-block;">Limpiar</a>
+            </form>
+            <p class="muted">Engagement snapshot: <strong><%= maxEngagementDate || '—' %></strong> · Reservas snapshot: <strong><%= maxBookingDate || '—' %></strong></p>
+        </div>
+
+        <div class="two-col" style="flex: 1 1 100%;">
+            <div class="card">
+                <h3>Vistas de página vs completados (filtrado)</h3>
+                <canvas id="engagementScatterMeta"></canvas>
+            </div>
+            <div class="card">
+                <h3>Reservas confirmadas por tour (top)</h3>
+                <canvas id="bookingsBarChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card" style="flex: 1 1 100%;">
+            <h3>Engagement por tour (gold.fact-tour-engagement)</h3>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tour</th>
+                            <th>Ciudad</th>
+                            <th>País</th>
+                            <th>Tipo</th>
+                            <th>Vistas página</th>
+                            <th>Vistas mapa</th>
+                            <th>Inicios</th>
+                            <th>Completados</th>
+                            <th>Usuarios</th>
+                            <th>Rnk vistas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% (engagementRows || []).forEach(function (r, i) { %>
+                            <tr>
+                                <td><%= i + 1 %></td>
+                                <td><%= r.tour_name_en || r.tour_id %></td>
+                                <td><%= r.tour_city || '—' %></td>
+                                <td><%= r.tour_country || '—' %></td>
+                                <td><%= r.tour_type || '—' %></td>
+                                <td><%= r.tour_page_views != null ? r.tour_page_views : '—' %></td>
+                                <td><%= r.tour_map_views != null ? r.tour_map_views : '—' %></td>
+                                <td><%= r.tours_started != null ? r.tours_started : '—' %></td>
+                                <td><%= r.tours_completed != null ? r.tours_completed : '—' %></td>
+                                <td><%= r.distinct_users_with_events != null ? r.distinct_users_with_events : '—' %></td>
+                                <td><%= r.rank_by_page_views != null ? r.rank_by_page_views : '—' %></td>
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="flex: 1 1 100%;">
+            <h3>Reservas por tour (gold.fact-tour-bookings)</h3>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Tour</th>
+                            <th>Ciudad</th>
+                            <th>País</th>
+                            <th>Total</th>
+                            <th>Confirmadas</th>
+                            <th>Usuarios</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% (bookingRows || []).forEach(function (r, i) { %>
+                            <tr>
+                                <td><%= i + 1 %></td>
+                                <td><%= r.tour_name_en || r.tour_id %></td>
+                                <td><%= r.dim_city || '—' %></td>
+                                <td><%= r.dim_country || '—' %></td>
+                                <td><%= r.total_bookings %></td>
+                                <td><%= r.confirmed_bookings %></td>
+                                <td><%= r.distinct_users_with_bookings %></td>
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="tours-payload">
+<%- JSON.stringify({ engagement: engagementPayload, bookings: bookingPayload }) %>
+    </script>
+    <script src="/js/chart-palette.js"></script>
+    <script src="/js/tours-page.js"></script>
+</body>
+
+</html>

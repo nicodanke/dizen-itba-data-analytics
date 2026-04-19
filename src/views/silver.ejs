@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Dizen Analytics | Capa silver</title>
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <%- include('partials/nav', { activePage: 'silver', headerSubtitle: headerSubtitle }) %>
+
+    <p class="page-intro">Conteos en tablas silver y distribución de eventos Aptabase (OS, versión de app, volumen diario). Útil para contrastar con los agregados gold.</p>
+
+    <div class="kpi-row">
+        <div class="kpi">
+            <div class="val"><%= silverCounts.tours %></div>
+            <div class="lbl">Tours (silver.tours)</div>
+        </div>
+        <div class="kpi">
+            <div class="val"><%= silverCounts.users %></div>
+            <div class="lbl">Usuarios (silver.users)</div>
+        </div>
+        <div class="kpi">
+            <div class="val"><%= silverCounts.bookings %></div>
+            <div class="lbl">Reservas (silver.bookings)</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card" style="flex: 2; min-width: min(100%, 520px);">
+            <h3>Eventos Aptabase por día (silver.aptabase-events)</h3>
+            <p class="sub">Día derivado de <code>timestamp</code> con conversión segura.</p>
+            <canvas id="eventsByDayChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Sistema operativo</h3>
+            <canvas id="osChart"></canvas>
+        </div>
+        <div class="card">
+            <h3>Versión de la app</h3>
+            <canvas id="appVersionChart"></canvas>
+        </div>
+    </div>
+
+    <script type="application/json" id="silver-payload">
+<%- JSON.stringify(silverPayload) %>
+    </script>
+    <script src="/js/chart-palette.js"></script>
+    <script src="/js/silver-page.js"></script>
+</body>
+
+</html>

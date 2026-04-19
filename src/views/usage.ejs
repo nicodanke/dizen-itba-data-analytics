@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Dizen Analytics | Uso de la app</title>
+    <link rel="stylesheet" href="/css/dashboard.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <%- include('partials/nav', { activePage: 'usage', headerSubtitle: headerSubtitle }) %>
+
+    <p class="page-intro">Ranking de usuarios por volumen de eventos en la app según <strong>gold.fact-user-app-usage</strong> (fecha <%= asOfDate || '—' %>). Enriquecido con email y plan desde <strong>gold.dim-customer</strong>.</p>
+
+    <div class="container" style="padding-top: 8px;">
+        <div class="card" style="flex: 1 1 100%; max-width: 420px;">
+            <h3>Opciones</h3>
+            <form method="get" action="/usage" class="filters">
+                <label>Filas
+                    <input type="number" name="limit" min="10" max="80" value="<%= limit %>" />
+                </label>
+                <button type="submit" class="btn">Actualizar</button>
+            </form>
+        </div>
+
+        <div class="card" style="flex: 2; min-width: min(100%, 560px);">
+            <h3>Top usuarios por eventos totales</h3>
+            <canvas id="usageBarChart"></canvas>
+        </div>
+
+        <div class="card" style="flex: 1 1 100%;">
+            <h3>Detalle</h3>
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Plan</th>
+                            <th>Eventos app</th>
+                            <th>Logins</th>
+                            <th>Vistas tour</th>
+                            <th>Mapa</th>
+                            <th>Inicios</th>
+                            <th>Completados</th>
+                            <th>Reservas (dim)</th>
+                            <th>Sesiones (dim)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% (usageRows || []).forEach(function (r, i) { %>
+                            <tr>
+                                <td><%= i + 1 %></td>
+                                <td><%= r.user_id %></td>
+                                <td><%= r.email || '—' %></td>
+                                <td><%= r.currentPlanName || '—' %></td>
+                                <td><%= r.total_app_events %></td>
+                                <td><%= r.login_count %></td>
+                                <td><%= r.tour_page_views %></td>
+                                <td><%= r.tour_map_views %></td>
+                                <td><%= r.tours_started %></td>
+                                <td><%= r.tours_completed %></td>
+                                <td><%= r.customer_total_bookings != null ? r.customer_total_bookings : '—' %></td>
+                                <td><%= r.customer_total_sessions != null ? r.customer_total_sessions : '—' %></td>
+                            </tr>
+                            <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="usage-payload">
+<%- JSON.stringify({ rows: usagePayload }) %>
+    </script>
+    <script src="/js/chart-palette.js"></script>
+    <script src="/js/usage-page.js"></script>
+</body>
+
+</html>

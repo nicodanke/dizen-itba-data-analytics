@@ -1,0 +1,15 @@
+services:
+  dizen-app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/keyfile.json
+      # Debe coincidir con project_id del keyfile (evita tablas `tu_proyecto` si el host exporta mal la variable)
+      - GOOGLE_CLOUD_PROJECT=tp-integrador-493700
+      # Nombres de datasets en BigQuery (deben coincidir con el proyecto)
+      - BQ_SILVER_DATASET=integrador_silver
+      - BQ_GOLD_DATASET=integrador_gold
+      - BQ_LOCATION=southamerica-east1
+    volumes:
+      - ./keyfile.json:/app/keyfile.json
